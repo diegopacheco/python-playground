@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;display=swap');
+      text { font-family: 'Caveat', 'Comic Sans MS', cursive; fill: #1e1e1e; }
+      .t { font-size: 24px; font-weight: 700; }
+      .s { font-size: 17px; }
+      .box { stroke: #1e1e1e; stroke-width: 2; filter: url(#wobble); }
+      .arrow { stroke: #1e1e1e; stroke-width: 2; fill: none; marker-end: url(#head); filter: url(#wobble); }
+    </style>
+    <filter id="wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="900" height="420">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3"/>
+    </filter>
+    <marker id="head" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e1e1e"/>
+    </marker>
+  </defs>
+  <rect width="900" height="420" fill="#ffffff"/>
+
+  <rect class="box" x="30" y="150" width="200" height="90" rx="12" fill="#d0ebff"/>
+  <text class="t" x="130" y="185" text-anchor="middle">Browser UI</text>
+  <text class="s" x="130" y="210" text-anchor="middle">page.py, fetch()</text>
+
+  <rect class="box" x="350" y="150" width="200" height="90" rx="12" fill="#fff3bf"/>
+  <text class="t" x="450" y="185" text-anchor="middle">NotesHandler</text>
+  <text class="s" x="450" y="210" text-anchor="middle">server.py, do_QUERY</text>
+
+  <rect class="box" x="670" y="150" width="200" height="90" rx="12" fill="#d3f9d8"/>
+  <text class="t" x="770" y="185" text-anchor="middle">NoteStore</text>
+  <text class="s" x="770" y="210" text-anchor="middle">store.py, in memory</text>
+
+  <path class="arrow" d="M232,175 L346,175"/>
+  <text class="s" x="290" y="140" text-anchor="middle">QUERY /api/notes</text>
+  <text class="s" x="290" y="160" text-anchor="middle">{"text", "limit"}</text>
+
+  <path class="arrow" d="M346,218 L234,218"/>
+  <text class="s" x="290" y="262" text-anchor="middle">200 matching notes</text>
+
+  <path class="arrow" d="M552,195 L666,195"/>
+  <text class="s" x="610" y="180" text-anchor="middle">search()</text>
+
+  <rect class="box" x="350" y="310" width="200" height="70" rx="12" fill="#ffe3e3"/>
+  <text class="t" x="450" y="340" text-anchor="middle">parse_search</text>
+  <text class="s" x="450" y="364" text-anchor="middle">400 / 415 on bad input</text>
+  <path class="arrow" d="M450,242 L450,306"/>
+
+  <text class="s" x="450" y="60" text-anchor="middle">GET /  ·  POST /api/notes  ·  DELETE /api/notes/{id}</text>
+  <path class="arrow" d="M450,72 L450,146"/>
+</svg>
