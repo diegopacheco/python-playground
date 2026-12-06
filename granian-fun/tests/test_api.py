@@ -124,6 +124,11 @@ class TaskApiTest(unittest.TestCase):
         page = send(self.router, "GET", "/")
         assert page.html is not None
         self.assertIn('<button id="theme"', page.html)
+        self.assertIn('<svg class="moon"', page.html)
+        self.assertIn('<svg class="sun"', page.html)
+        self.assertIn('role="switch"', page.html)
+        self.assertIn('<span class="knob"></span>', page.html)
+        self.assertIn(":root.dark #theme .knob { transform: translateX(30px); }", page.html)
         self.assertIn(":root.dark {", page.html)
         self.assertIn('localStorage.setItem("theme"', page.html)
         self.assertLess(page.html.index('localStorage.getItem("theme")'), page.html.index("<body>"))

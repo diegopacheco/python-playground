@@ -26,7 +26,24 @@ li span { flex: 1; }
 li.done span { text-decoration: line-through; color: var(--faint); }
 .empty { color: var(--faint); text-align: center; padding: 24px; }
 footer a { color: var(--accent); margin-right: 12px; }
+#theme { position: relative; display: flex; align-items: center; justify-content: space-between;
+  width: 60px; height: 30px; padding: 0 7px; border-radius: 999px; }
+#theme svg { position: relative; z-index: 1; display: block; width: 16px; height: 16px; }
+#theme .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--card); box-shadow: 0 1px 3px var(--shadow); transition: transform 0.2s; }
+:root.dark #theme .knob { transform: translateX(30px); }
 """
+
+MOON = (
+    '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
+    '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+)
+
+SUN = (
+    '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4'
+    'M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+)
 
 THEME = """
 if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
@@ -35,7 +52,11 @@ if (localStorage.getItem("theme") === "dark") document.documentElement.classList
 SCRIPT = """
 function paintTheme() {
   const dark = document.documentElement.classList.contains("dark");
-  document.getElementById("theme").textContent = dark ? "Light mode" : "Dark mode";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  const button = document.getElementById("theme");
+  button.setAttribute("aria-label", label);
+  button.title = label;
+  button.setAttribute("aria-checked", String(dark));
 }
 document.getElementById("theme").addEventListener("click", () => {
   const dark = document.documentElement.classList.toggle("dark");
@@ -81,7 +102,7 @@ def render_page(tasks: list[Task]) -> str:
 <html lang="en">
 <head><meta charset="utf-8"><title>Granian Fun</title><style>{STYLE}</style><script>{THEME}</script></head>
 <body><main>
-<header><h1>Granian Fun</h1><button id="theme" class="ghost">Dark mode</button></header>
+<header><h1>Granian Fun</h1><button id="theme" class="ghost" role="switch" aria-checked="false" aria-label="Switch theme"><span class="knob"></span>{SUN}{MOON}</button></header>
 <p class="sub">Tasks rendered by Python, served by Granian over RSGI.</p>
 <div class="stats">
 <div class="stat"><b>{len(tasks)}</b>total</div>
