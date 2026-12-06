@@ -59,6 +59,13 @@ class RsgiAdapterTest(unittest.TestCase):
         self.assertEqual(deleted.status, 204)
         self.assertIsNone(deleted.sent)
 
+    def test_home_page_is_sent_as_html(self) -> None:
+        page = call("GET", "/")
+        self.assertEqual(page.status, 200)
+        self.assertEqual(page.headers, [("content-type", "text/html; charset=utf-8")])
+        assert page.sent is not None
+        self.assertTrue(page.sent.startswith("<!doctype html>"))
+
     def test_errors_are_sent_as_json_with_their_status(self) -> None:
         missing = call("GET", "/nowhere")
         self.assertEqual(missing.status, 404)

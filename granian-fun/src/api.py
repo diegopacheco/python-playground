@@ -1,5 +1,6 @@
 from dataclasses import asdict
 
+from page import render_page
 from tasks import Draft, Task, TaskStore
 from web import HttpError, Json, Request, Response, Router, route
 
@@ -48,6 +49,7 @@ class TaskApi:
     def router(self) -> Router:
         return Router(
             [
+                route("GET", "/", self.index),
                 route("GET", "/health", self.health),
                 route("GET", "/tasks", self.list),
                 route("POST", "/tasks", self.create),
@@ -56,6 +58,9 @@ class TaskApi:
                 route("DELETE", "/tasks/{id}", self.delete),
             ]
         )
+
+    def index(self, request: Request) -> Response:
+        return Response(200, html=render_page(self.store.all()))
 
     def health(self, request: Request) -> Response:
         return Response(200, {"status": "up", "tasks": len(self.store.all())})

@@ -23,6 +23,7 @@ Granian Fun is a small tasks REST API written in typed Python 3.14 and served by
 * Strict validation: a blank title, a non-boolean `done` or broken JSON is answered with `400` and nothing is stored.
 * Precise errors: an unknown path is `404`, a known path with the wrong method is `405`, both as JSON.
 * Stable ids: ids only grow, so a deleted id is never handed to a new task.
+* Home page: `GET /` is an HTML page rendered by Python in `src/page.py`. It shows the task counts and lets you add, finish, reopen and delete tasks through the JSON API. A button at the top switches between light and dark mode and the browser remembers the choice.
 * Health check: `GET /health` reports that the server is up and how many tasks it holds.
 
 ## Stack
@@ -39,6 +40,7 @@ The base URL is `http://localhost:8000`. Every body is JSON.
 
 | Method | Path | Body | Success | Errors |
 |---|---|---|---|---|
+| `GET` | `/` | none | `200` HTML page with the tasks | none |
 | `GET` | `/health` | none | `200` `{"status": "up", "tasks": 0}` | none |
 | `GET` | `/tasks` | none | `200` list of tasks | `400` bad `done` filter |
 | `POST` | `/tasks` | `{"title": "buy milk", "done": false}` | `201` the new task | `400` invalid body |
@@ -92,7 +94,7 @@ curl -X DELETE http://localhost:8000/tasks/1
 ./scripts/test-all.sh
 ```
 
-This runs `mypy --strict` over `src` and `tests`, then the 18 unit tests.
+This runs `mypy --strict` over `src` and `tests`, then the 23 unit tests.
 
 ## Scripts
 

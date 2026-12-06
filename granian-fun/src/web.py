@@ -34,6 +34,7 @@ class Request:
 class Response:
     status: int
     payload: Json = None
+    html: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

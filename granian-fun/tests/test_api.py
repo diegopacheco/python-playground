@@ -99,6 +99,40 @@ class TaskApiTest(unittest.TestCase):
         self.assertEqual(send(self.router, "DELETE", "/tasks").status, 405)
         self.assertEqual(send(self.router, "POST", "/tasks/1").status, 405)
 
+    def test_home_page_lists_every_task_with_its_counts(self) -> None:
+        send(self.router, "POST", "/tasks", {"title": "open one"})
+        send(self.router, "POST", "/tasks", {"title": "closed one", "done": True})
+        page = send(self.router, "GET", "/")
+        self.assertEqual(page.status, 200)
+        assert page.html is not None
+        self.assertIn("open one", page.html)
+        self.assertIn("closed one", page.html)
+        self.assertIn("<b>2</b>total", page.html)
+        self.assertIn("<b>1</b>open", page.html)
+        self.assertIn("<b>1</b>done", page.html)
+        self.assertIn('data-id="2"', page.html)
+        self.assertIn('data-done="true"', page.html)
+
+    def test_home_page_escapes_titles_so_a_task_cannot_inject_script(self) -> None:
+        send(self.router, "POST", "/tasks", {"title": '<script>alert("x")</script>'})
+        page = send(self.router, "GET", "/")
+        assert page.html is not None
+        self.assertNotIn('<script>alert("x")</script>', page.html)
+        self.assertIn("&lt;script&gt;", page.html)
+
+    def test_home_page_has_a_theme_toggle_that_remembers_the_choice(self) -> None:
+        page = send(self.router, "GET", "/")
+        assert page.html is not None
+        self.assertIn('<button id="theme"', page.html)
+        self.assertIn(":root.dark {", page.html)
+        self.assertIn('localStorage.setItem("theme"', page.html)
+        self.assertLess(page.html.index('localStorage.getItem("theme")'), page.html.index("<body>"))
+
+    def test_home_page_without_tasks_says_so(self) -> None:
+        page = send(self.router, "GET", "/")
+        assert page.html is not None
+        self.assertIn("No tasks yet", page.html)
+
     def test_health_reports_how_many_tasks_exist(self) -> None:
         send(self.router, "POST", "/tasks", {"title": "one"})
         health = send(self.router, "GET", "/health")
