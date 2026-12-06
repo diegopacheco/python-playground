@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Alignment in granian-fun</title>
+<style>
+:root { --bg: #f7f8fb; --card: #fff; --text: #1f2330; --muted: #5d6475; --accent: #5b63e6; --soft: #eef0ff; --line: #e3e6ee; }
+body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.55; }
+main { max-width: 860px; margin: 40px auto; padding: 0 20px; }
+h1 { margin-bottom: 4px; }
+.sub { color: var(--muted); margin-top: 0; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; margin: 20px 0; }
+h2 { margin-top: 0; font-size: 1.25rem; }
+code.i { background: var(--soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; font-size: .92em; }
+.axes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.axis { border: 1px dashed var(--line); border-radius: 10px; padding: 12px 16px; }
+.axis b { color: var(--accent); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+.controls span { color: var(--muted); width: 130px; font-family: ui-monospace, monospace; font-size: .9rem; }
+.controls button { border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 7px; padding: 5px 10px; cursor: pointer; font-family: ui-monospace, monospace; font-size: .85rem; }
+.controls button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.stage { display: flex; height: 160px; background: repeating-linear-gradient(90deg, #fafbff, #fafbff 19px, #f0f2fa 20px); border: 1px solid var(--line); border-radius: 10px; padding: 8px; gap: 8px; }
+.box { background: var(--accent); color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 600; min-width: 50px; }
+.b1 { height: 40px; } .b2 { height: 80px; } .b3 { height: 60px; }
+.stage.stretch .box { height: auto; }
+.live { font-family: ui-monospace, monospace; background: var(--soft); padding: 8px 12px; border-radius: 8px; margin-top: 10px; font-size: .9rem; }
+.mini { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+.mini .row { display: flex; align-items: center; gap: 8px; width: 100%; }
+.mini .grow { flex: 1; background: var(--soft); padding: 4px 8px; border-radius: 6px; }
+.pill { position: relative; display: flex; align-items: center; justify-content: space-between; width: 60px; height: 30px; padding: 0 7px; border-radius: 999px; background: var(--soft); box-sizing: border-box; cursor: pointer; border: 0; }
+.pill i { position: relative; z-index: 1; font-style: normal; font-size: 13px; }
+.pill .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: left .2s; }
+.pill.dark .knob { left: 33px; }
+pre { margin: 12px 0; background: #fbfbfd; border: 1px solid var(--line); border-radius: 10px; padding: 12px 0; overflow-x: auto; font-size: .88rem; counter-reset: ln; }
+pre .l { display: block; padding: 0 16px; font-family: ui-monospace, monospace; white-space: pre; }
+pre .l::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2.2em; margin-right: 14px; color: #a7adbd; text-align: right; user-select: none; }
+.sel { color: #a2369b; } .prop { color: #1f6fb2; } .val { color: #b35c00; } .pun { color: #6b7080; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<h1>CSS Alignment</h1>
+<p class="sub">How the tasks page in <code class="i">src/page.py</code> lines things up, with flexbox.</p>
+
+<section>
+<h2>1. The two axes</h2>
+<p>Put <code class="i">display: flex</code> on a parent. Its children now sit in a row. Alignment works on two lines:</p>
+<div class="axes">
+<div class="axis"><b>Main axis</b> (left to right in a row)<br>Controlled by <code class="i">justify-content</code>.<br>Answers: where do items go along the row?</div>
+<div class="axis"><b>Cross axis</b> (top to bottom in a row)<br>Controlled by <code class="i">align-items</code>.<br>Answers: how do items sit up and down?</div>
+</div>
+<p>With <code class="i">flex-direction: column</code> the two axes swap.</p>
+</section>
+
+<section>
+<h2>2. Try it</h2>
+<div class="controls" id="jc"><span>justify-content</span></div>
+<div class="controls" id="ai"><span>align-items</span></div>
+<div class="controls" id="fd"><span>flex-direction</span></div>
+<div class="stage" id="stage"><div class="box b1">1</div><div class="box b2">2</div><div class="box b3">3</div></div>
+<div class="live" id="live"></div>
+</section>
+
+<section>
+<h2>3. Where the page uses it</h2>
+<table>
+<tr><th>Element</th><th>Rule</th><th>Effect</th></tr>
+<tr><td>header</td><td><code class="i">justify-content: space-between</code><br><code class="i">align-items: center</code></td><td>Title goes far left, theme toggle far right, both centered up and down.</td></tr>
+<tr><td>li (a task row)</td><td><code class="i">align-items: center</code><br><code class="i">gap: 8px</code></td><td>Checkbox, text and delete button share one center line, 8px apart.</td></tr>
+<tr><td>li span</td><td><code class="i">flex: 1</code></td><td>Task text takes all free space, so the button is pushed to the right edge.</td></tr>
+<tr><td>.empty</td><td><code class="i">text-align: center</code></td><td>Centers inline text. Not flexbox: works on text inside a block.</td></tr>
+<tr><td>main</td><td><code class="i">margin: 40px auto</code></td><td>Auto left and right margins center a block with a max-width.</td></tr>
+<tr><td>#theme</td><td><code class="i">justify-content: space-between</code> plus <code class="i">position: absolute</code> knob</td><td>Sun and moon icons at both ends; the knob floats over them and slides.</td></tr>
+</table>
+<pre><span class="l"><span class="sel">header</span> <span class="pun">{</span> <span class="prop">display</span>: <span class="val">flex</span>; <span class="prop">justify-content</span>: <span class="val">space-between</span>; <span class="prop">align-items</span>: <span class="val">center</span>; <span class="pun">}</span></span><span class="l"><span class="sel">li</span> <span class="pun">{</span> <span class="prop">display</span>: <span class="val">flex</span>; <span class="prop">align-items</span>: <span class="val">center</span>; <span class="prop">gap</span>: <span class="val">8px</span>; <span class="pun">}</span></span><span class="l"><span class="sel">li span</span> <span class="pun">{</span> <span class="prop">flex</span>: <span class="val">1</span>; <span class="pun">}</span></span><span class="l"><span class="sel">.empty</span> <span class="pun">{</span> <span class="prop">text-align</span>: <span class="val">center</span>; <span class="pun">}</span></span><span class="l"><span class="sel">main</span> <span class="pun">{</span> <span class="prop">max-width</span>: <span class="val">720px</span>; <span class="prop">margin</span>: <span class="val">40px auto</span>; <span class="pun">}</span></span></pre>
+</section>
+
+<section>
+<h2>4. The task row</h2>
+<p>Without <code class="i">flex: 1</code> the button would sit right after the text. With it, the text grows and the button lands on the right.</p>
+<div class="mini"><div class="row"><input type="checkbox"><span class="grow">Buy milk</span><button>x</button></div></div>
+</section>
+
+<section>
+<h2>5. The theme toggle</h2>
+<p>Two icons are spread to the ends with <code class="i">space-between</code>. The knob uses <code class="i">position: absolute</code>, so it leaves the flex flow and does not push the icons. The icons get <code class="i">z-index: 1</code> so they stay on top of the knob. Click it.</p>
+<button class="pill" id="pill"><i>&#9728;</i><i>&#9790;</i><span class="knob"></span></button>
+<pre><span class="l"><span class="sel">#theme</span> <span class="pun">{</span> <span class="prop">position</span>: <span class="val">relative</span>; <span class="prop">display</span>: <span class="val">flex</span>; <span class="prop">align-items</span>: <span class="val">center</span>; <span class="prop">justify-content</span>: <span class="val">space-between</span>; <span class="pun">}</span></span><span class="l"><span class="sel">#theme svg</span> <span class="pun">{</span> <span class="prop">position</span>: <span class="val">relative</span>; <span class="prop">z-index</span>: <span class="val">1</span>; <span class="pun">}</span></span><span class="l"><span class="sel">#theme .knob</span> <span class="pun">{</span> <span class="prop">position</span>: <span class="val">absolute</span>; <span class="prop">top</span>: <span class="val">3px</span>; <span class="prop">left</span>: <span class="val">3px</span>; <span class="pun">}</span></span></pre>
+</section>
+
+<section>
+<h2>6. Cheat sheet</h2>
+<table>
+<tr><th>I want to</th><th>Use</th></tr>
+<tr><td>Center one thing both ways</td><td><code class="i">display: flex; justify-content: center; align-items: center</code></td></tr>
+<tr><td>Push items to both ends</td><td><code class="i">justify-content: space-between</code></td></tr>
+<tr><td>Make one item fill the space</td><td><code class="i">flex: 1</code> on that item</td></tr>
+<tr><td>Space items evenly</td><td><code class="i">gap</code></td></tr>
+<tr><td>Center text</td><td><code class="i">text-align: center</code></td></tr>
+<tr><td>Center a block on the page</td><td><code class="i">max-width</code> plus <code class="i">margin: 0 auto</code></td></tr>
+</table>
+</section>
+</main>
+<script>
+const state = { "justify-content": "flex-start", "align-items": "stretch", "flex-direction": "row" };
+const opts = {
+  jc: ["justify-content", ["flex-start", "center", "flex-end", "space-between", "space-around", "space-evenly"]],
+  ai: ["align-items", ["stretch", "flex-start", "center", "flex-end", "baseline"]],
+  fd: ["flex-direction", ["row", "column"]]
+};
+const stage = document.getElementById("stage");
+const live = document.getElementById("live");
+function render() {
+  for (const [k, v] of Object.entries(state)) stage.style.setProperty(k, v);
+  stage.classList.toggle("stretch", state["align-items"] === "stretch");
+  live.textContent = `display: flex; flex-direction: ${state["flex-direction"]}; justify-content: ${state["justify-content"]}; align-items: ${state["align-items"]};`;
+  document.querySelectorAll(".controls button[data-k]").forEach(b => b.classList.toggle("on", state[b.dataset.k] === b.dataset.v));
+}
+for (const [id, [key, values]] of Object.entries(opts)) {
+  const row = document.getElementById(id);
+  for (const v of values) {
+    const b = document.createElement("button");
+    b.textContent = v;
+    b.dataset.k = key;
+    b.dataset.v = v;
+    b.onclick = () => { state[key] = v; render(); };
+    row.appendChild(b);
+  }
+}
+document.getElementById("pill").onclick = e => e.currentTarget.classList.toggle("dark");
+render();
+</script>
+</body>
+</html>
